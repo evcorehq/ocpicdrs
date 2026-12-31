@@ -38,5 +38,5 @@ func ReadReceiverRequest(received *http.Request) (PostCDR, error) {
 		method, path string, _ url.Values, body json.RawMessage,
 	) (PostCDR, error) {
 		return ParseReceiver(method, path, body)
-	})
+	}, http.MethodPost)
 }

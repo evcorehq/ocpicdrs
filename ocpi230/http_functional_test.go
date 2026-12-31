@@ -18,6 +18,7 @@ import (
 )
 
 const (
+	rootPath     = "/"
 	endpointPath = "/ocpi/2.3.0/cdrs"
 )
 
@@ -125,7 +126,7 @@ func TestHTTPRequest_RefusesAWrongMessage(t *testing.T) {
 	t.Parallel()
 
 	received := httptest.NewRequestWithContext(
-		t.Context(), http.MethodPost, "/",
+		t.Context(), http.MethodPost, rootPath,
 		strings.NewReader(string(readCDR(t))),
 	)
 
@@ -136,7 +137,7 @@ func TestHTTPRequest_RefusesAWrongMessage(t *testing.T) {
 	}
 
 	received = httptest.NewRequestWithContext(
-		t.Context(), http.MethodGet, "/", nil,
+		t.Context(), http.MethodGet, rootPath, nil,
 	)
 	received.URL.RawQuery = "date_from=%zz"
 
@@ -177,5 +178,23 @@ func TestPostCDRResponse_NeedsALocation(t *testing.T) {
 	_, err = ocpi230.LocationIn(got)
 	if !errors.Is(err, message.ErrNoSuccess) {
 		t.Errorf("got %v for a response without success", err)
+	}
+}
+
+// The Sender Interface has no request with a body.
+func TestReadSenderRequest_ReadsNoBody(t *testing.T) {
+	t.Parallel()
+
+	const text = "{}"
+
+	body := strings.NewReader(text)
+	received := httptest.NewRequestWithContext(
+		t.Context(), http.MethodPost, rootPath, body,
+	)
+
+	_, err := ocpi230.ReadSenderRequest(received)
+	if !errors.Is(err, ocpi230http.ErrMethodNotAllowed) ||
+		body.Len() != len(text) {
+		t.Errorf("got %v, with %d bytes left", err, body.Len())
 	}
 }

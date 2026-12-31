@@ -43,9 +43,12 @@
 // A path or a method that the interface does not define gives
 // ocpi230http.ErrUnknownRequest or ocpi230http.ErrMethodNotAllowed.
 // A body that is not valid JSON gives ocpi230http.ErrInvalidJSON. Every other
-// fault is a *types.ValidationError, and all faults come back at once.
+// fault gives a *types.ValidationError, and all faults come back at once.
 //
-// [ReadSenderRequest] and [ReadReceiverRequest] also return the error of a body
-// that they cannot read, such as an *http.MaxBytesError. That error comes
-// alone, because without the body nothing else is checked.
+// [ReadReceiverRequest] also returns the error of a body that it cannot read,
+// such as an *http.MaxBytesError. That error comes alone, because without the
+// body nothing else is checked.
+//
+// [LocationIn] also returns message.ErrNoSuccess, for a response that does not
+// report success.
 package ocpi230
