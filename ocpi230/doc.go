@@ -44,4 +44,8 @@
 // ocpi230http.ErrUnknownRequest or ocpi230http.ErrMethodNotAllowed.
 // A body that is not valid JSON gives ocpi230http.ErrInvalidJSON. Every other
 // fault is a *types.ValidationError, and all faults come back at once.
+//
+// [ReadSenderRequest] and [ReadReceiverRequest] also return the error of a body
+// that they cannot read, such as an *http.MaxBytesError. That error comes
+// alone, because without the body nothing else is checked.
 package ocpi230
